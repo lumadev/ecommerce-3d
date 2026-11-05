@@ -22,12 +22,14 @@ export const mediaUploadRepository = {
     formData.append("file", file);
     formData.append("folder", folder);
     formData.append("mediaType", mediaType);
-    formData.append("merchantCode", MERCHANT_CODE);
 
     const response = await httpClientAuth.post<UploadMediaResponse>(
       "/upload",
       formData,
-      { timeout: 300_000 },
+      {
+        timeout: 300_000,
+        params: { merchantCode: MERCHANT_CODE },
+      },
     );
 
     return response.data;
@@ -40,8 +42,8 @@ export const mediaUploadRepository = {
       data: {
         public_id: publicId,
         media_type: mediaType,
-        merchantCode: MERCHANT_CODE,
       },
+      params: { merchantCode: MERCHANT_CODE },
     });
     if (response.data.result === "error") {
       throw new Error(`Could not delete ${mediaType} media ${publicId}.`);

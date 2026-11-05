@@ -92,8 +92,27 @@ const MERCHANT_SCOPED_COLLECTIONS = new Set([
   "/products",
 ]);
 
+// Coleções cujo detalhe (`/<coleção>/:id`) também exige merchantCode.
+const MERCHANT_SCOPED_DETAIL_COLLECTIONS = new Set(["/categories", "/products"]);
+
+const isMerchantScopedDetail = (requestPath: string) => {
+  const separatorIndex = requestPath.lastIndexOf("/");
+  if (separatorIndex <= 0) {
+    return false;
+  }
+
+  const collection = requestPath.slice(0, separatorIndex);
+  const id = requestPath.slice(separatorIndex + 1);
+
+  return id.length > 0 && MERCHANT_SCOPED_DETAIL_COLLECTIONS.has(collection);
+};
+
 const requiresMerchantCodeQuery = (method: string, requestPath: string) => {
-  return method === "get" && MERCHANT_SCOPED_COLLECTIONS.has(requestPath);
+  return (
+    method === "get" &&
+    (MERCHANT_SCOPED_COLLECTIONS.has(requestPath) ||
+      isMerchantScopedDetail(requestPath))
+  );
 };
 
 const registerMerchantCodeParam = (client: AxiosInstance) => {
