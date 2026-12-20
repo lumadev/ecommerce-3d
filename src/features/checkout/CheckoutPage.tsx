@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useCartContext } from '@/features/cart/useCart';
 import { getErrorMessage } from '@/infra/http/httpError';
 import { isValidEmail, isValidPostalCode } from '@/lib/validation';
@@ -68,6 +69,7 @@ const validateForm = (form: CheckoutForm): CheckoutErrors => {
 
 const CheckoutPage = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { items, clearCart } = useCartContext();
   const [form, setForm] = useState<CheckoutForm>(initialForm);
   const [checkoutKey, setCheckoutKey] = useState(() => crypto.randomUUID());
@@ -81,6 +83,21 @@ const CheckoutPage = () => {
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
   const [paymentAttemptKey, setPaymentAttemptKey] = useState(() => crypto.randomUUID());
   const checkoutKeyForPolling = order?.checkoutKey;
+
+  useEffect(() => {
+    if (!user) return;
+
+    setForm((current) => ({
+      ...current,
+      customerName: user.name,
+      customerEmail: user.email,
+    }));
+    setErrors((current) => ({
+      ...current,
+      customerName: undefined,
+      customerEmail: undefined,
+    }));
+  }, [user]);
 
   useEffect(() => {
     if (!awaitingConfirmation || !checkoutKeyForPolling) return;
@@ -263,6 +280,7 @@ const CheckoutPage = () => {
                     form={form}
                     errors={errors}
                     isCreatingOrder={isCreatingOrder}
+                    isCustomerDataLocked={Boolean(user)}
                     requestError={requestError}
                     onSubmit={handleContinue}
                     onCustomerFieldChange={setCustomerField}

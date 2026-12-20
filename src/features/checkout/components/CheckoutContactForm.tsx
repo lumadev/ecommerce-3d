@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { LockKeyhole } from 'lucide-react';
 import type {
   CheckoutErrors,
   CheckoutField,
@@ -10,6 +11,7 @@ interface CheckoutContactFormProps {
   form: CheckoutForm;
   errors: CheckoutErrors;
   isCreatingOrder: boolean;
+  isCustomerDataLocked: boolean;
   requestError?: string;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onCustomerFieldChange: (
@@ -23,6 +25,7 @@ const CheckoutContactForm = ({
   form,
   errors,
   isCreatingOrder,
+  isCustomerDataLocked,
   requestError,
   onSubmit,
   onCustomerFieldChange,
@@ -32,13 +35,16 @@ const CheckoutContactForm = ({
     errors[field] ? `checkout-error-${field}` : undefined;
 
   const inputClassName = (field: CheckoutField) =>
-    `mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary ${errors[field] ? 'border-destructive' : 'border-border'}`;
+    `mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary ${errors[field] ? 'border-destructive' : 'border-border'}`;
+
+  const lockedInputClassName = (field: CheckoutField) =>
+    `${inputClassName(field)} ${isCustomerDataLocked && (field === 'customerName' || field === 'customerEmail') ? 'cursor-not-allowed bg-muted/70 text-muted-foreground' : ''}`;
 
   const renderFieldError = (field: CheckoutField) =>
     errors[field] ? (
       <span
         id={`checkout-error-${field}`}
-        className="mt-1 block text-xs text-destructive"
+        className="mt-1 block text-sm text-destructive"
         role="alert"
       >
         {errors[field]}
@@ -51,40 +57,71 @@ const CheckoutContactForm = ({
         <legend className="mb-3 font-display text-lg font-semibold text-foreground">
           Seus dados
         </legend>
+        {isCustomerDataLocked && (
+          <div
+            id="checkout-account-data-info"
+            className="flex items-start gap-2 rounded-md border border-border bg-muted/50 px-3 py-2 text-base text-muted-foreground"
+          >
+            <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <p>
+              Nome e e-mail são vinculados à sua conta. Para alterá-los, saia da conta atual.
+            </p>
+          </div>
+        )}
         <div>
-          <label htmlFor="checkout-name" className="text-sm font-medium text-foreground">
+          <label
+            htmlFor="checkout-name"
+            className="flex items-center gap-1.5 text-base font-medium text-foreground"
+          >
             Nome completo
+            {isCustomerDataLocked && (
+              <LockKeyhole className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+            )}
           </label>
           <input
             id="checkout-name"
             autoComplete="name"
+            readOnly={isCustomerDataLocked}
             value={form.customerName}
             onChange={(event) => onCustomerFieldChange('customerName', event.target.value)}
             aria-invalid={Boolean(errors.customerName)}
-            aria-describedby={fieldErrorId('customerName')}
-            className={inputClassName('customerName')}
+            aria-describedby={[
+              fieldErrorId('customerName'),
+              isCustomerDataLocked ? 'checkout-account-data-info' : undefined,
+            ].filter(Boolean).join(' ') || undefined}
+            className={lockedInputClassName('customerName')}
           />
           {renderFieldError('customerName')}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="checkout-email" className="text-sm font-medium text-foreground">
+            <label
+              htmlFor="checkout-email"
+              className="flex items-center gap-1.5 text-base font-medium text-foreground"
+            >
               E-mail
+              {isCustomerDataLocked && (
+                <LockKeyhole className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              )}
             </label>
             <input
               id="checkout-email"
               type="email"
               autoComplete="email"
+              readOnly={isCustomerDataLocked}
               value={form.customerEmail}
               onChange={(event) => onCustomerFieldChange('customerEmail', event.target.value)}
               aria-invalid={Boolean(errors.customerEmail)}
-              aria-describedby={fieldErrorId('customerEmail')}
-              className={inputClassName('customerEmail')}
+              aria-describedby={[
+                fieldErrorId('customerEmail'),
+                isCustomerDataLocked ? 'checkout-account-data-info' : undefined,
+              ].filter(Boolean).join(' ') || undefined}
+              className={lockedInputClassName('customerEmail')}
             />
             {renderFieldError('customerEmail')}
           </div>
           <div>
-            <label htmlFor="checkout-phone" className="text-sm font-medium text-foreground">
+            <label htmlFor="checkout-phone" className="text-base font-medium text-foreground">
               Celular com DDD
             </label>
             <input
@@ -108,7 +145,7 @@ const CheckoutContactForm = ({
         </legend>
         <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
           <div>
-            <label htmlFor="checkout-postal-code" className="text-sm font-medium text-foreground">
+            <label htmlFor="checkout-postal-code" className="text-base font-medium text-foreground">
               CEP
             </label>
             <input
@@ -124,7 +161,7 @@ const CheckoutContactForm = ({
             {renderFieldError('postalCode')}
           </div>
           <div>
-            <label htmlFor="checkout-recipient" className="text-sm font-medium text-foreground">
+            <label htmlFor="checkout-recipient" className="text-base font-medium text-foreground">
               Quem recebe
             </label>
             <input
@@ -139,7 +176,7 @@ const CheckoutContactForm = ({
         </div>
         <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
           <div>
-            <label htmlFor="checkout-street" className="text-sm font-medium text-foreground">
+            <label htmlFor="checkout-street" className="text-base font-medium text-foreground">
               Rua ou avenida
             </label>
             <input
@@ -154,7 +191,7 @@ const CheckoutContactForm = ({
             {renderFieldError('street')}
           </div>
           <div>
-            <label htmlFor="checkout-number" className="text-sm font-medium text-foreground">
+            <label htmlFor="checkout-number" className="text-base font-medium text-foreground">
               Número
             </label>
             <input
@@ -171,7 +208,7 @@ const CheckoutContactForm = ({
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="checkout-complement" className="text-sm font-medium text-foreground">
+            <label htmlFor="checkout-complement" className="text-base font-medium text-foreground">
               Complemento <span className="font-normal text-muted-foreground">(opcional)</span>
             </label>
             <input
@@ -183,7 +220,7 @@ const CheckoutContactForm = ({
             />
           </div>
           <div>
-            <label htmlFor="checkout-neighborhood" className="text-sm font-medium text-foreground">
+            <label htmlFor="checkout-neighborhood" className="text-base font-medium text-foreground">
               Bairro
             </label>
             <input
@@ -200,7 +237,7 @@ const CheckoutContactForm = ({
         </div>
         <div className="grid gap-4 sm:grid-cols-[1fr_100px]">
           <div>
-            <label htmlFor="checkout-city" className="text-sm font-medium text-foreground">
+            <label htmlFor="checkout-city" className="text-base font-medium text-foreground">
               Cidade
             </label>
             <input
@@ -215,7 +252,7 @@ const CheckoutContactForm = ({
             {renderFieldError('city')}
           </div>
           <div>
-            <label htmlFor="checkout-state" className="text-sm font-medium text-foreground">
+            <label htmlFor="checkout-state" className="text-base font-medium text-foreground">
               Estado
             </label>
             <input
@@ -236,14 +273,14 @@ const CheckoutContactForm = ({
       </fieldset>
 
       {requestError && (
-        <p className="text-sm text-destructive" role="alert">
+        <p className="text-base text-destructive" role="alert">
           {requestError}
         </p>
       )}
       <button
         type="submit"
         disabled={isCreatingOrder}
-        className="w-full rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+        className="w-full rounded-md bg-primary px-5 py-3 text-base font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
       >
         {isCreatingOrder ? 'Conferindo pedido...' : 'Ir para pagamento'}
       </button>
