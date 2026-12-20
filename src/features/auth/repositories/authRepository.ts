@@ -47,7 +47,9 @@ export const authRepository = {
   },
 
   checkSession: async (): Promise<SessionUser> => {
-    const response = await httpClientAuth.get(`${BASE_URL}/me`);
+    const response = await httpClientAuth.get(`${BASE_URL}/me`, {
+      params: { merchantCode: MERCHANT_CODE },
+    });
 
     return response.data;
   },
