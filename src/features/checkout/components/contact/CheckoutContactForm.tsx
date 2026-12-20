@@ -4,14 +4,17 @@ import type {
   CheckoutErrors,
   CheckoutField,
   CheckoutForm,
-} from '../types/checkout-form.types';
-import type { ShippingAddressInput } from '../types/checkout.types';
+} from '../../types/checkout-form.types';
+import type { ShippingAddressInput } from '../../types/checkout.types';
+import CheckoutAddressSkeleton from './CheckoutAddressSkeleton';
 
 interface CheckoutContactFormProps {
   form: CheckoutForm;
   errors: CheckoutErrors;
   isCreatingOrder: boolean;
   isCustomerDataLocked: boolean;
+  isAddressLoading: boolean;
+  addressLookupNotice?: string;
   requestError?: string;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onCustomerFieldChange: (
@@ -26,6 +29,8 @@ const CheckoutContactForm = ({
   errors,
   isCreatingOrder,
   isCustomerDataLocked,
+  isAddressLoading,
+  addressLookupNotice,
   requestError,
   onSubmit,
   onCustomerFieldChange,
@@ -139,7 +144,7 @@ const CheckoutContactForm = ({
         </div>
       </fieldset>
 
-      <fieldset className="space-y-4">
+      <fieldset className="space-y-4" aria-busy={isAddressLoading}>
         <legend className="mb-3 font-display text-lg font-semibold text-foreground">
           Endereço de entrega
         </legend>
@@ -152,10 +157,18 @@ const CheckoutContactForm = ({
               id="checkout-postal-code"
               autoComplete="postal-code"
               inputMode="numeric"
+              maxLength={9}
               value={form.shippingAddress.postalCode}
               onChange={(event) => onAddressFieldChange('postalCode', event.target.value)}
               aria-invalid={Boolean(errors.postalCode)}
-              aria-describedby={fieldErrorId('postalCode')}
+              aria-describedby={
+                [
+                  fieldErrorId('postalCode'),
+                  addressLookupNotice ? 'checkout-address-lookup-notice' : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
               className={inputClassName('postalCode')}
             />
             {renderFieldError('postalCode')}
@@ -174,102 +187,117 @@ const CheckoutContactForm = ({
             />
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
-          <div>
-            <label htmlFor="checkout-street" className="text-base font-medium text-foreground">
-              Rua ou avenida
-            </label>
-            <input
-              id="checkout-street"
-              autoComplete="address-line1"
-              value={form.shippingAddress.street}
-              onChange={(event) => onAddressFieldChange('street', event.target.value)}
-              aria-invalid={Boolean(errors.street)}
-              aria-describedby={fieldErrorId('street')}
-              className={inputClassName('street')}
-            />
-            {renderFieldError('street')}
-          </div>
-          <div>
-            <label htmlFor="checkout-number" className="text-base font-medium text-foreground">
-              Número
-            </label>
-            <input
-              id="checkout-number"
-              autoComplete="address-line2"
-              value={form.shippingAddress.number}
-              onChange={(event) => onAddressFieldChange('number', event.target.value)}
-              aria-invalid={Boolean(errors.number)}
-              aria-describedby={fieldErrorId('number')}
-              className={inputClassName('number')}
-            />
-            {renderFieldError('number')}
-          </div>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="checkout-complement" className="text-base font-medium text-foreground">
-              Complemento <span className="font-normal text-muted-foreground">(opcional)</span>
-            </label>
-            <input
-              id="checkout-complement"
-              autoComplete="address-line3"
-              value={form.shippingAddress.complement}
-              onChange={(event) => onAddressFieldChange('complement', event.target.value)}
-              className={inputClassName('complement')}
-            />
-          </div>
-          <div>
-            <label htmlFor="checkout-neighborhood" className="text-base font-medium text-foreground">
-              Bairro
-            </label>
-            <input
-              id="checkout-neighborhood"
-              autoComplete="address-level3"
-              value={form.shippingAddress.neighborhood}
-              onChange={(event) => onAddressFieldChange('neighborhood', event.target.value)}
-              aria-invalid={Boolean(errors.neighborhood)}
-              aria-describedby={fieldErrorId('neighborhood')}
-              className={inputClassName('neighborhood')}
-            />
-            {renderFieldError('neighborhood')}
-          </div>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-[1fr_100px]">
-          <div>
-            <label htmlFor="checkout-city" className="text-base font-medium text-foreground">
-              Cidade
-            </label>
-            <input
-              id="checkout-city"
-              autoComplete="address-level2"
-              value={form.shippingAddress.city}
-              onChange={(event) => onAddressFieldChange('city', event.target.value)}
-              aria-invalid={Boolean(errors.city)}
-              aria-describedby={fieldErrorId('city')}
-              className={inputClassName('city')}
-            />
-            {renderFieldError('city')}
-          </div>
-          <div>
-            <label htmlFor="checkout-state" className="text-base font-medium text-foreground">
-              Estado
-            </label>
-            <input
-              id="checkout-state"
-              autoComplete="address-level1"
-              maxLength={2}
-              value={form.shippingAddress.state}
-              onChange={(event) =>
-                onAddressFieldChange('state', event.target.value.toUpperCase())
-              }
-              aria-invalid={Boolean(errors.state)}
-              aria-describedby={fieldErrorId('state')}
-              className={inputClassName('state')}
-            />
-            {renderFieldError('state')}
-          </div>
-        </div>
+        {addressLookupNotice && (
+          <p
+            id="checkout-address-lookup-notice"
+            className="flex items-start rounded-md border border-border bg-muted/50 px-3 py-2 text-sm leading-5 text-muted-foreground"
+            role="status"
+          >
+            {addressLookupNotice}
+          </p>
+        )}
+        {isAddressLoading ? (
+          <CheckoutAddressSkeleton />
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
+              <div>
+                <label htmlFor="checkout-street" className="text-base font-medium text-foreground">
+                  Rua ou avenida
+                </label>
+                <input
+                  id="checkout-street"
+                  autoComplete="address-line1"
+                  value={form.shippingAddress.street}
+                  onChange={(event) => onAddressFieldChange('street', event.target.value)}
+                  aria-invalid={Boolean(errors.street)}
+                  aria-describedby={fieldErrorId('street')}
+                  className={inputClassName('street')}
+                />
+                {renderFieldError('street')}
+              </div>
+              <div>
+                <label htmlFor="checkout-number" className="text-base font-medium text-foreground">
+                  Número
+                </label>
+                <input
+                  id="checkout-number"
+                  autoComplete="address-line2"
+                  value={form.shippingAddress.number}
+                  onChange={(event) => onAddressFieldChange('number', event.target.value)}
+                  aria-invalid={Boolean(errors.number)}
+                  aria-describedby={fieldErrorId('number')}
+                  className={inputClassName('number')}
+                />
+                {renderFieldError('number')}
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="checkout-complement" className="text-base font-medium text-foreground">
+                  Complemento <span className="font-normal text-muted-foreground">(opcional)</span>
+                </label>
+                <input
+                  id="checkout-complement"
+                  autoComplete="address-line3"
+                  value={form.shippingAddress.complement}
+                  onChange={(event) => onAddressFieldChange('complement', event.target.value)}
+                  className={inputClassName('complement')}
+                />
+              </div>
+              <div>
+                <label htmlFor="checkout-neighborhood" className="text-base font-medium text-foreground">
+                  Bairro
+                </label>
+                <input
+                  id="checkout-neighborhood"
+                  autoComplete="address-level3"
+                  value={form.shippingAddress.neighborhood}
+                  onChange={(event) => onAddressFieldChange('neighborhood', event.target.value)}
+                  aria-invalid={Boolean(errors.neighborhood)}
+                  aria-describedby={fieldErrorId('neighborhood')}
+                  className={inputClassName('neighborhood')}
+                />
+                {renderFieldError('neighborhood')}
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-[1fr_100px]">
+              <div>
+                <label htmlFor="checkout-city" className="text-base font-medium text-foreground">
+                  Cidade
+                </label>
+                <input
+                  id="checkout-city"
+                  autoComplete="address-level2"
+                  value={form.shippingAddress.city}
+                  onChange={(event) => onAddressFieldChange('city', event.target.value)}
+                  aria-invalid={Boolean(errors.city)}
+                  aria-describedby={fieldErrorId('city')}
+                  className={inputClassName('city')}
+                />
+                {renderFieldError('city')}
+              </div>
+              <div>
+                <label htmlFor="checkout-state" className="text-base font-medium text-foreground">
+                  Estado
+                </label>
+                <input
+                  id="checkout-state"
+                  autoComplete="address-level1"
+                  maxLength={2}
+                  value={form.shippingAddress.state}
+                  onChange={(event) =>
+                    onAddressFieldChange('state', event.target.value.toUpperCase())
+                  }
+                  aria-invalid={Boolean(errors.state)}
+                  aria-describedby={fieldErrorId('state')}
+                  className={inputClassName('state')}
+                />
+                {renderFieldError('state')}
+              </div>
+            </div>
+          </>
+        )}
       </fieldset>
 
       {requestError && (
@@ -279,10 +307,14 @@ const CheckoutContactForm = ({
       )}
       <button
         type="submit"
-        disabled={isCreatingOrder}
+        disabled={isCreatingOrder || isAddressLoading}
         className="w-full rounded-md bg-primary px-5 py-3 text-base font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
       >
-        {isCreatingOrder ? 'Conferindo pedido...' : 'Ir para pagamento'}
+        {isCreatingOrder
+          ? 'Conferindo pedido...'
+          : isAddressLoading
+            ? 'Buscando endereço...'
+            : 'Ir para pagamento'}
       </button>
     </form>
   );

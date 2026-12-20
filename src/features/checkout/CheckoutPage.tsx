@@ -4,13 +4,15 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useCartContext } from '@/features/cart/useCart';
 import { getErrorMessage } from '@/infra/http/httpError';
 import { isValidEmail, isValidPostalCode } from '@/lib/validation';
-import CheckoutContactForm from './components/CheckoutContactForm';
+import CheckoutContactForm from './components/contact/CheckoutContactForm';
 import CheckoutEmptyState from './components/CheckoutEmptyState';
 import CheckoutOrderSummary from './components/CheckoutOrderSummary';
 import CheckoutPaymentSection from './components/CheckoutPaymentSection';
 import CheckoutStepHeader from './components/CheckoutStepHeader';
 import CheckoutSuccess from './components/CheckoutSuccess';
+import { useAddressLookup } from './hooks/useAddressLookup';
 import { checkoutRepository } from './repositories/checkoutRepository';
+import type { AddressLookupResult } from './types/address.types';
 import type {
   CheckoutErrors,
   CheckoutForm,
@@ -83,6 +85,29 @@ const CheckoutPage = () => {
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
   const [paymentAttemptKey, setPaymentAttemptKey] = useState(() => crypto.randomUUID());
   const checkoutKeyForPolling = order?.checkoutKey;
+  const fillAddress = useCallback((address: AddressLookupResult) => {
+    setForm((current) => ({
+      ...current,
+      shippingAddress: {
+        ...current.shippingAddress,
+        street: address.street || current.shippingAddress.street,
+        neighborhood: address.neighborhood || current.shippingAddress.neighborhood,
+        city: address.city,
+        state: address.state,
+      },
+    }));
+    setErrors((current) => ({
+      ...current,
+      street: undefined,
+      neighborhood: undefined,
+      city: undefined,
+      state: undefined,
+    }));
+  }, []);
+  const {
+    isLoading: isAddressLoading,
+    notice: addressLookupNotice,
+  } = useAddressLookup(form.shippingAddress.postalCode, fillAddress);
 
   useEffect(() => {
     if (!user) return;
@@ -281,6 +306,8 @@ const CheckoutPage = () => {
                     errors={errors}
                     isCreatingOrder={isCreatingOrder}
                     isCustomerDataLocked={Boolean(user)}
+                    isAddressLoading={isAddressLoading}
+                    addressLookupNotice={addressLookupNotice}
                     requestError={requestError}
                     onSubmit={handleContinue}
                     onCustomerFieldChange={setCustomerField}
