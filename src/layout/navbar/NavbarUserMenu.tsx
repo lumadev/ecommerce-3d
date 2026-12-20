@@ -70,7 +70,7 @@ const NavbarUserMenu = ({
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <button
           className="flex h-10 items-center gap-2 rounded-lg border border-border bg-secondary px-3 text-sm text-foreground transition-colors hover:border-primary"
