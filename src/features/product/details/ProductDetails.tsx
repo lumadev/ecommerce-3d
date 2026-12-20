@@ -4,6 +4,7 @@ import {
   ShoppingCart,
   Sparkles,
   Package,
+  CheckCircle2,
   Ruler,
   Layers,
 } from "lucide-react";
@@ -201,45 +202,74 @@ const ProductDetailContent = () => {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center rounded-lg border border-border">
+                {isOutOfStock ? (
+                  <div
+                    className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/10 p-3"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    {quantityInCart > 0 ? (
+                      <CheckCircle2
+                        className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Package
+                        className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div>
+                      <p className="font-display text-sm font-semibold text-foreground">
+                        {quantityInCart > 0
+                          ? "Último item em estoque adicionado ao carrinho"
+                          : "Produto sem estoque disponível"}
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {quantityInCart > 0
+                          ? "Não há mais itens disponíveis para adicionar."
+                          : "Este produto está indisponível no momento."}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center rounded-lg border border-border">
+                      <button
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        disabled={quantity <= 1}
+                        className="px-2.5 py-1.5 text-lg font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        −
+                      </button>
+                      <span className="min-w-[2rem] text-center font-display text-base font-bold text-foreground">
+                        {quantityToAdd}
+                      </span>
+                      <button
+                        onClick={() =>
+                          setQuantity((q) =>
+                            Math.min(availableStock ?? Infinity, q + 1),
+                          )
+                        }
+                        disabled={
+                          availableStock !== undefined &&
+                          quantity >= availableStock
+                        }
+                        className="px-2.5 py-1.5 text-lg font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        +
+                      </button>
+                    </div>
+
                     <button
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      disabled={quantity <= 1}
-                      className="px-2.5 py-1.5 text-lg font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                      onClick={handleAddToCart}
+                      className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-cta px-3 py-2 font-display text-xs font-semibold text-primary-foreground transition-all hover:shadow-glow sm:text-sm lg:w-56 lg:flex-none"
                     >
-                      −
-                    </button>
-                    <span className="min-w-[2rem] text-center font-display text-base font-bold text-foreground">
-                      {quantityToAdd}
-                    </span>
-                    <button
-                      onClick={() =>
-                        setQuantity((q) =>
-                          Math.min(availableStock ?? Infinity, q + 1)
-                        )
-                      }
-                      disabled={
-                        availableStock !== undefined &&
-                        quantity >= availableStock
-                      }
-                      className="px-2.5 py-1.5 text-lg font-semibold text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      +
+                      <ShoppingCart size={18} />
+                      Adicionar ao Carrinho
                     </button>
                   </div>
-
-                  <button
-                    onClick={handleAddToCart}
-                    disabled={isOutOfStock}
-                    className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-cta px-3 py-2 font-display text-xs font-semibold text-primary-foreground transition-all hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm lg:w-56 lg:flex-none"
-                  >
-                    <ShoppingCart size={18} />
-                    {isOutOfStock
-                      ? "Sem estoque disponível"
-                      : "Adicionar ao Carrinho"}
-                  </button>
-                </div>
+                )}
               </div>
             </motion.div>
           </div>
