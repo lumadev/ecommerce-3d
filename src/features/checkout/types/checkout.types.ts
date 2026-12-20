@@ -59,9 +59,9 @@ export interface PaymentConfig {
 
 export interface CardPaymentInput {
   token: string;
-  payment_method_id: string;
+  paymentMethodId: string;
   installments: number;
-  issuer_id?: string;
+  issuerId?: string;
 }
 
 export interface CardPaymentResult {

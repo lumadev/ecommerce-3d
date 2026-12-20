@@ -1,6 +1,8 @@
-import type { CardPaymentInput } from '../types/checkout.types';
-
-export interface MercadoPagoBrickFormData extends CardPaymentInput {
+export interface MercadoPagoBrickFormData {
+  token: string;
+  payment_method_id: string;
+  installments: number;
+  issuer_id?: string;
   payer?: { email?: string };
 }
 
@@ -16,6 +18,15 @@ interface CardPaymentBrickBuilder {
       initialization: { amount: number; payer: { email: string } };
       customization: {
         paymentMethods: { minInstallments: number; maxInstallments: number };
+        visual: {
+          style: {
+            theme: 'dark';
+            customVariables: {
+              formBackgroundColor: string;
+              baseColor: string;
+            };
+          };
+        };
       };
       callbacks: {
         onReady: () => void;

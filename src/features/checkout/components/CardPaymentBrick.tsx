@@ -41,6 +41,15 @@ const CardPaymentBrick = ({
             initialization: { amount, payer: { email: payerEmail } },
             customization: {
               paymentMethods: { minInstallments: 1, maxInstallments: 12 },
+              visual: {
+                style: {
+                  theme: 'dark',
+                  customVariables: {
+                    formBackgroundColor: '#151a22',
+                    baseColor: '#2dd4bf',
+                  },
+                },
+              },
             },
             callbacks: {
               onReady: () => setIsLoading(false),
@@ -48,9 +57,9 @@ const CardPaymentBrick = ({
                 setErrorMessage(undefined);
                 await submitRef.current({
                   token: data.token,
-                  payment_method_id: data.payment_method_id,
+                  paymentMethodId: data.payment_method_id,
                   installments: data.installments,
-                  issuer_id: data.issuer_id,
+                  issuerId: data.issuer_id,
                 });
               },
               onError: () => {
