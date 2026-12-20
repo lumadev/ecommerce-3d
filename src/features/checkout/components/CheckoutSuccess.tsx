@@ -12,13 +12,13 @@ const CheckoutSuccess = ({ orderId, total }: CheckoutSuccessProps) => (
     <h1 className="font-display text-2xl font-bold text-foreground">
       Pedido confirmado
     </h1>
-    <p className="mt-2 text-sm text-muted-foreground">
+    <p className="mt-2 text-base text-muted-foreground">
       Pagamento aprovado. Guarde o número do pedido para consultar o atendimento.
     </p>
-    {orderId && <p className="mt-4 text-sm text-foreground">Pedido: {orderId}</p>}
-    <p className="mt-1 text-sm font-semibold text-foreground">Total: {total}</p>
+    {orderId && <p className="mt-4 text-base text-foreground">Pedido: {orderId}</p>}
+    <p className="mt-1 text-base font-semibold text-foreground">Total: {total}</p>
     <Link
-      className="mt-6 inline-flex text-sm font-semibold text-primary hover:underline"
+      className="mt-6 inline-flex text-base font-semibold text-primary hover:underline"
       to="/produtos"
     >
       Continuar comprando

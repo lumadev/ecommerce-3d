@@ -82,13 +82,13 @@ const CardPaymentBrick = ({
   return (
     <div>
       {isLoading && (
-        <p className="py-5 text-sm text-muted-foreground" role="status">
+        <p className="py-5 text-base text-muted-foreground" role="status">
           Carregando pagamento seguro...
         </p>
       )}
       <div id="checkout-card-payment-brick" />
       {errorMessage && (
-        <p className="mt-3 text-sm text-destructive" role="alert">
+        <p className="mt-3 text-base text-destructive" role="alert">
           {errorMessage}
         </p>
       )}

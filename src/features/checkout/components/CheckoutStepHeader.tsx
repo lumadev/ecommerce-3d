@@ -17,18 +17,18 @@ const CheckoutStepHeader = ({
       type="button"
       onClick={onBack}
       disabled={isBackDisabled}
-      className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      className="mb-6 inline-flex items-center gap-2 text-base text-muted-foreground transition-colors hover:text-foreground"
     >
       <ArrowLeft size={16} />
       {step === 'payment' ? 'Editar contato e entrega' : 'Voltar'}
     </button>
 
     <header className="mb-8 border-b border-border pb-5">
-      <p className="text-xs font-semibold uppercase text-primary">Finalização segura</p>
+      <p className="text-sm font-semibold uppercase text-primary">Finalização segura</p>
       <h1 className="mt-2 font-display text-2xl font-bold text-foreground">
         Finalizar pedido
       </h1>
-      <div className="mt-5 flex max-w-lg items-center gap-3 text-sm">
+      <div className="mt-5 flex max-w-lg items-center gap-3 text-base">
         <span
           className={`font-semibold ${step === 'contact' ? 'text-primary' : 'text-foreground'}`}
         >

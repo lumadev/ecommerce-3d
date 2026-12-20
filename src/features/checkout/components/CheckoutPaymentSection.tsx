@@ -28,7 +28,7 @@ const CheckoutPaymentSection = ({
   onSubmitPayment,
 }: CheckoutPaymentSectionProps) => (
   <div>
-    <div className="mb-5 flex items-center gap-2 text-sm text-muted-foreground">
+    <div className="mb-5 flex items-center gap-2 text-base text-muted-foreground">
       <LockKeyhole size={16} className="text-primary" />
       Dados do cartão protegidos pelo Mercado Pago
     </div>
@@ -41,26 +41,26 @@ const CheckoutPaymentSection = ({
       />
     ) : (
       <div className="border-l-2 border-amber-500 py-3 pl-4">
-        <p className="text-sm font-semibold text-foreground">Pagamento indisponível</p>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-base font-semibold text-foreground">Pagamento indisponível</p>
+        <p className="mt-1 text-base text-muted-foreground">
           A integração do Mercado Pago ainda não está configurada neste ambiente.
         </p>
       </div>
     )}
     {paymentError && (
-      <p className="mt-4 text-sm text-destructive" role="alert">
+      <p className="mt-4 text-base text-destructive" role="alert">
         {paymentError}
       </p>
     )}
     {awaitingConfirmation && (
-      <p className="mt-4 text-sm text-muted-foreground" role="status">
+      <p className="mt-4 text-base text-muted-foreground" role="status">
         Pagamento em análise. Estamos consultando a confirmação com segurança.
       </p>
     )}
-    <p className="mt-5 text-xs leading-5 text-muted-foreground">
+    <p className="mt-5 text-sm leading-6 text-muted-foreground">
       O frete não está incluído nesta etapa. O valor exibido corresponde aos produtos.
     </p>
-    <div className="mt-5 border-t border-border pt-4 text-sm">
+    <div className="mt-5 border-t border-border pt-4 text-base">
       <p className="font-medium text-foreground">Entrega para</p>
       <p className="mt-1 text-muted-foreground">
         {shippingAddress.recipient.trim() || customerName}
